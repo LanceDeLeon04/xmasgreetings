@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Karel, my best friend</title>
+<meta name="claude:search" content="An interactive Christmas card for a best friend, with music, a gift to unwrap, a tree to decorate and a night sky that turns to morning. Turn pages by tapping, swiping or arrow keys.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:14px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E"),repeating-linear-gradient(45deg,#ffffff08 0 2px,transparent 2px 7px),repeating-linear-gradient(-45deg,#00000018 0 2px,transparent 2px 7px),radial-gradient(circle at 50% 30%,#1f5a45,#0c241c 80%);
+    font-family:Georgia,'Times New Roman',serif;color:#3b2a24}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .book{position:relative;width:min(380px,100%);flex:1;max-height:600px;perspective:1500px;z-index:1}
+  .page{position:absolute;inset:0;border-radius:20px;background:#fff8ec;box-shadow:0 20px 50px rgba(0,0,0,.4);padding:30px 24px;overflow:auto;
+    display:flex;flex-direction:column;text-align:center;gap:13px;transform-origin:left center;visibility:hidden;
+    transition:transform .9s cubic-bezier(.6,.05,.25,1),opacity .5s .25s,visibility 0s .9s;border:6px solid #a8323e}
+  .page>:first-child{margin-top:auto}.page>:last-child{margin-bottom:auto}.page>*{flex:none}
+  .page.turned{transform:rotateY(-105deg);opacity:0}
+  .page.on{visibility:visible;transition:transform .9s cubic-bezier(.6,.05,.25,1),opacity .4s}
+  .page:not(.on):not(.turned){opacity:0;transform:scale(.94)}
+  .page.on>*{animation:rise .7s both;animation-delay:calc(var(--i) * .3s + .25s)}
+  h1{font-size:2.5rem;font-weight:normal;line-height:1.15}
+  h2{font-size:1.5rem;font-weight:normal;font-style:italic;color:#a8323e}
+  p{line-height:1.6}
+  .kicker{letter-spacing:.2em;text-transform:uppercase;font-size:.7rem}
+  .hint{font-size:.8rem;font-style:italic;opacity:.7}
+  .btn{border:0;border-radius:30px;padding:12px 24px;background:#a8323e;color:#fff8ec;align-self:center}
+  .btn:active{transform:scale(.93)}
+  .gift{border:0;background:none;font-size:7rem;line-height:1.2;align-self:center}
+  .gift span{display:inline-block;animation:wiggle 2s ease-in-out infinite}
+  .gift.shake span{animation:shake .5s}
+  .bubble{background:#fdeee6;border-radius:16px;padding:14px;line-height:1.55}
+  .flipcard{border:0;background:none;width:100%;perspective:800px}
+  .flip{display:grid;transition:transform .7s;transform-style:preserve-3d}
+  .flip>span{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;padding:16px;min-height:96px;display:grid;place-content:center;line-height:1.5}
+  .flip>span:first-child{background:#1f5a45;color:#fff8ec}
+  .flip>span:last-child{background:#fdeee6;transform:rotateY(180deg)}
+  .flipcard.open .flip{transform:rotateY(180deg)}
+  .walk{position:relative;height:150px;border-radius:14px;overflow:hidden;background:#10163a;transition:background .3s}
+  .orb{position:absolute;font-size:2.2rem;left:8%;top:20px}
+  .walkers{position:absolute;bottom:6px;left:0;font-size:2.3rem;white-space:nowrap}
+  .walkers span{display:inline-block;transform:scaleX(-1);animation:step .7s ease-in-out infinite}
+  .walkers span+span{animation-delay:.35s}
+  .road{position:absolute;bottom:0;left:0;right:0;height:14px;background:#3b3b46}
+  input[type=range]{width:100%;accent-color:#a8323e}
+  .tree{position:relative;width:220px;height:210px;align-self:center}
+  .tree svg{width:100%;height:100%}
+  .ball{position:absolute;width:44px;height:44px;border-radius:50%;border:2px dashed #fff8ec;background:#ffffff33;color:#fff8ec;font-size:.85rem}
+  .ball.lit{border:0;background:#e9c46a;color:#3b2a24;box-shadow:0 0 18px 6px #ffd96699;animation:pop .6s}
+  .sign{font-style:italic;font-size:1.15rem;color:#1f5a45}
+  nav{display:flex;align-items:center;gap:14px;z-index:2}
+  nav button,#mute{width:42px;height:42px;border-radius:50%;border:1px solid #e9c46a;background:transparent;color:#fff8ec;font-size:1.1rem}
+  nav button:disabled{opacity:.3;cursor:default}
+  .dots{display:flex;gap:6px}
+  .dots i{width:7px;height:7px;border-radius:8px;background:#fff8ec55;transition:.4s}
+  .dots i.on{width:20px;background:#e9c46a}
+  #popup{position:fixed;inset:0;z-index:10;display:grid;place-items:center;padding:24px;background:rgba(8,20,16,.45);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:opacity .6s,visibility .6s}
+  #popup.gone{opacity:0;visibility:hidden}
+  .modal{background:#fff8ec;border-radius:22px;padding:32px 26px;text-align:center;max-width:320px;display:grid;gap:18px;animation:pop .7s;border:6px solid #a8323e}
+  .modal .note{font-size:3.5rem;animation:wiggle 1.2s ease-in-out infinite}
+  .fx{position:fixed;pointer-events:none;color:#fff8ec}
+  .flake{top:-30px;z-index:0;animation:fall linear infinite}
+  .burst{z-index:5;animation:burst 1.6s ease-out forwards}
+  @keyframes rise{from{opacity:0;translate:0 20px;filter:blur(5px)}}
+  @keyframes pop{from{opacity:0;scale:.3}70%{scale:1.12}}
+  @keyframes wiggle{25%{rotate:-9deg}75%{rotate:9deg}}
+  @keyframes shake{20%{rotate:-22deg}40%{rotate:20deg;scale:1.15}60%{rotate:-16deg}80%{rotate:10deg}}
+  @keyframes step{50%{translate:0 -6px}}
+  @keyframes fall{to{translate:40px 110vh;rotate:360deg}}
+  @keyframes burst{to{translate:var(--x) var(--y);rotate:var(--r);opacity:0}}
+  /* extra animation */
+  .page::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,#ffffffaa 50%,transparent 60%) no-repeat;background-size:250% 100%;background-position:150% 0}
+  .page.on::after{animation:shine 4s ease-in-out 1s infinite}
+  h1 b,h2 b{display:inline-block;font-weight:inherit;animation:wave 2.4s ease-in-out infinite;animation-delay:calc(var(--n) * .08s)}
+  .walk .star{position:absolute;color:#fff;animation:twinkle 1.5s infinite}
+  .tree{animation:sway 4s ease-in-out infinite;transform-origin:bottom center}
+  .btn{animation:glow 1.8s ease-in-out infinite}
+  .page.on>.btn{animation:rise .7s both calc(var(--i) * .3s + .25s),glow 1.8s ease-in-out 2.5s infinite}
+  .flip>span:first-child{animation:breathe 2.2s ease-in-out infinite}
+  .page.on>.bubble{animation:pop .7s both calc(var(--i) * .3s + .25s)}
+  @keyframes shine{0%{background-position:150% 0}45%,100%{background-position:-50% 0}}
+  @keyframes wave{0%,60%,100%{translate:0}30%{translate:0 -8px}}
+  @keyframes twinkle{50%{opacity:.25;scale:.8}}
+  @keyframes sway{25%{rotate:-2deg}75%{rotate:2deg}}
+  @keyframes glow{50%{box-shadow:0 0 0 9px #a8323e33}}
+  @keyframes breathe{50%{box-shadow:inset 0 0 22px #e9c46a}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.fx{display:none}}
+</style>
+</head>
+<body>
+<div id="popup" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+  <div class="modal">
+    <div class="note">🎶</div>
+    <h2 id="popTitle">Turn Up Music and Click Next</h2>
+    <button class="btn" type="button" id="start">Next ▶</button>
+  </div>
+</div>
+
+<main class="book" id="book">
+  <section class="page">
+    <p class="kicker" style="--i:0">A Christmas delivery for</p>
+    <h1 style="--i:1">Karel, my bih</h1>
+    <button class="gift" style="--i:2" type="button" id="gift" aria-label="Unwrap the gift"><span>🎁</span></button>
+    <p class="hint" style="--i:3" id="giftHint">Tap the gift 3 times to unwrap it</p>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">You know me too well</h2>
+    <p class="bubble" style="--i:1">You know me better than anyone else. Sometimes you get what I mean before I even finish saying it.</p>
+    <p style="--i:2">Tap to see what I want to say:</p>
+    <button class="flipcard" style="--i:3" type="button"><span class="flip"><span>💌 From me and Tina</span><span>Thank you for your support. You've been so supportive of me and Tina, and you're a big part of why we got here.</span></span></button>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">Our late night walks</h2>
+    <div class="walk" style="--i:1" id="walk">
+      <div class="orb" id="orb">🌙</div>
+      <div class="walkers" id="walkers"><span>🚶‍♀️</span><span>🚶</span></div>
+      <div class="road"></div>
+    </div>
+    <input style="--i:2" type="range" id="time" min="0" max="100" value="0" aria-label="Walk from night to morning">
+    <p style="--i:3" id="walkText">Drag the slider and walk with me.</p>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">Four Christmases</h2>
+    <p style="--i:1">Light one up for every Christmas I've had with you.</p>
+    <div class="tree" style="--i:2">
+      <svg viewBox="0 0 220 210" aria-hidden="true"><path fill="#1f5a45" d="M110 6 165 80h-25l45 62h-30l45 50H20l45-50H35l45-62H55z"/><path fill="#6b4a32" d="M96 192h28v18H96z"/></svg>
+      <button class="ball" type="button" style="left:88px;top:36px">1</button>
+      <button class="ball" type="button" style="left:62px;top:88px">2</button>
+      <button class="ball" type="button" style="left:118px;top:112px">3</button>
+      <button class="ball" type="button" style="left:70px;top:144px">4</button>
+    </div>
+    <p class="bubble" style="--i:3" id="treeText">0 of 4 lit</p>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">Our last Christmas as students?</h2>
+    <p style="--i:1">This might be it. By next Christmas we may be on different paths, and we might not get to meet as much.</p>
+    <p style="--i:2">So I want to say it now: I'm grateful I got to spend the last four Christmases with you as my best friend.</p>
+    <p style="--i:3"><strong>I will always be grateful.</strong></p>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">For your off days</h2>
+    <p style="--i:1">How are you today, bih?</p>
+    <button class="flipcard" style="--i:2" type="button"><span class="flip"><span>🌤️ I'm good!</span><span>Yay! Save some of that energy for our next chika.</span></span></button>
+    <button class="flipcard" style="--i:3" type="button"><span class="flip"><span>🌧️ Off day...</span><span>That's okay. Even on your off days, I will always be here waiting.</span></span></button>
+  </section>
+
+  <section class="page">
+    <h2 style="--i:0">See you soon, bih!</h2>
+    <p style="--i:1">Thank you for the gift, bih! I got it and I appreciate it so much. 🥹</p>
+    <p class="bubble" style="--i:2">Now it's my turn. My gift for you is waiting, and I'm so excited to give it to you. 🎁</p>
+    <p style="--i:3">I miss you and I love you, bestie ko!</p>
+    <p class="sign" style="--i:4">Merry Christmas,<br>Lance ✌️</p>
+    <button class="btn" style="--i:5" type="button" id="hug">Send a high five 🙌</button>
+    <p class="hint" style="--i:6" id="count">&nbsp;</p>
+  </section>
+</main>
+
+<nav aria-label="Card controls">
+  <button type="button" id="prev" aria-label="Previous page">‹</button>
+  <div class="dots" id="dots"></div>
+  <button type="button" id="next" aria-label="Next page">›</button>
+  <button type="button" id="mute" aria-label="Turn music off">🔊</button>
+</nav>
+<audio id="song" src="xmasmusic.mp3" loop preload="auto"></audio>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const pages = [...document.querySelectorAll('.page')];
+  const dots = $('dots'), prev = $('prev'), next = $('next'), song = $('song');
+  let current = 0;
+  pages.forEach(() => dots.appendChild(document.createElement('i')));
+
+  function show(n) {
+    current = Math.max(0, Math.min(pages.length - 1, n));
+    pages.forEach((p, i) => {
+      p.style.zIndex = pages.length - i;
+      p.classList.toggle('turned', i < current);
+      p.classList.toggle('on', i === current);
+      p.inert = i !== current;
+      dots.children[i].classList.toggle('on', i === current);
+    });
+    prev.disabled = current === 0;
+    next.disabled = current === pages.length - 1;
+  }
+
+  // Music: plays xmasmusic.mp3, or a built-in "We Wish You a Merry Christmas" if the file is missing
+  let ctx, timer, playing = false, useSynth = false;
+  const tune = [[392,1],[523,1],[523,.5],[587,.5],[523,.5],[494,.5],[440,1],[440,1],[440,1],[587,1],[587,.5],[659,.5],[587,.5],[523,.5],[494,1],[392,1],[392,1],[659,1],[659,.5],[698,.5],[659,.5],[587,.5],[523,1],[440,1],[392,.5],[392,.5],[440,1],[587,1],[494,1],[523,2]];
+  function synth() {
+    let t = ctx.currentTime + .1;
+    tune.forEach(([freq, beats]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(.14, t);
+      g.gain.exponentialRampToValueAtTime(.001, t + beats * .45);
+      o.connect(g).connect(ctx.destination);
+      o.start(t);
+      o.stop(t + beats * .45);
+      t += beats * .4;
+    });
+    timer = setTimeout(synth, (t - ctx.currentTime + .8) * 1000);
+  }
+  function startSynth() {
+    useSynth = true;
+    if (!playing || !ctx) return;
+    clearTimeout(timer);
+    ctx.resume();
+    synth();
+  }
+  function music(on) {
+    playing = on;
+    $('mute').textContent = on ? '🔊' : '🔇';
+    $('mute').setAttribute('aria-label', on ? 'Turn music off' : 'Turn music on');
+    if (!on) { song.pause(); clearTimeout(timer); if (ctx) ctx.suspend(); return; }
+    if (useSynth) startSynth();
+    else song.play().catch(() => { if (playing && !useSynth) startSynth(); });
+  }
+  $('start').onclick = () => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) { ctx = new AC(); ctx.resume(); }
+    music(true);
+    $('popup').classList.add('gone');
+    $('book').inert = false;
+    show(0);
+  };
+  $('mute').onclick = () => music(!playing);
+
+  function burst(el, count) {
+    const r = el.getBoundingClientRect();
+    const icons = ['🎉', '✨', '⭐', '🎄', '🎊'];
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('span');
+      s.className = 'fx burst';
+      s.textContent = icons[i % icons.length];
+      s.style.left = r.left + r.width / 2 + 'px';
+      s.style.top = r.top + r.height / 2 + 'px';
+      s.style.fontSize = 14 + Math.random() * 18 + 'px';
+      s.style.setProperty('--x', (Math.random() - .5) * 340 + 'px');
+      s.style.setProperty('--y', (Math.random() - .7) * 380 + 'px');
+      s.style.setProperty('--r', (Math.random() - .5) * 360 + 'deg');
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 1700);
+    }
+  }
+
+  let taps = 0;
+  $('gift').onclick = () => {
+    const g = $('gift');
+    g.classList.remove('shake'); void g.offsetWidth; g.classList.add('shake');
+    taps++;
+    if (taps < 3) { $('giftHint').textContent = 3 - taps + ' more...'; return; }
+    g.firstElementChild.textContent = '🥳';
+    $('giftHint').textContent = 'Surprise!';
+    burst(g, 40);
+    if (taps === 3) setTimeout(() => { if (current === 0) show(1); }, 1400);
+  };
+
+  document.querySelectorAll('.flipcard').forEach(c => {
+    const [front, back] = c.firstElementChild.children;
+    back.setAttribute('aria-hidden', 'true');
+    c.onclick = () => {
+      const open = c.classList.toggle('open');
+      front.setAttribute('aria-hidden', open);
+      back.setAttribute('aria-hidden', !open);
+      if (open) burst(c, 10);
+    };
+  });
+
+  $('time').oninput = e => {
+    const v = +e.target.value;
+    $('walk').style.background = v < 40 ? '#10163a' : v < 70 ? '#4b3a72' : v < 90 ? '#e8907a' : '#9fd8ee';
+    $('orb').textContent = v < 75 ? '🌙' : '☀️';
+    $('orb').style.left = 8 + v * .72 + '%';
+    $('walkers').style.left = v * .7 + '%';
+    $('walkText').textContent = v < 30 ? 'Just one more lap, sabi natin.'
+      : v < 65 ? 'Kwento pa more. Ang dami pa.'
+      : v < 95 ? 'Uy, lumiliwanag na...'
+      : 'Inabot na tayo ng umaga. Worth it, every time. 🌅';
+  };
+
+  let lit = 0;
+  document.querySelectorAll('.ball').forEach(b => b.onclick = () => {
+    if (b.classList.contains('lit')) return;
+    b.classList.add('lit');
+    b.textContent = '⭐';
+    lit++;
+    $('treeText').textContent = lit < 4 ? lit + ' of 4 lit' : 'Four Christmases, and I\'m thankful for every one.';
+    burst(b, lit === 4 ? 40 : 6);
+  });
+
+  let fives = 0;
+  $('hug').onclick = e => {
+    burst(e.target, 40);
+    $('count').textContent = 'High fives sent: ' + ++fives;
+  };
+
+  prev.onclick = () => show(current - 1);
+  next.onclick = () => show(current + 1);
+  addEventListener('keydown', e => {
+    if (!$('popup').classList.contains('gone') || e.target.type === 'range') return;
+    if (e.key === 'ArrowRight') show(current + 1);
+    if (e.key === 'ArrowLeft') show(current - 1);
+  });
+  let startX = null;
+  $('book').addEventListener('touchstart', e => startX = e.target.type === 'range' ? null : e.touches[0].clientX, { passive: true });
+  $('book').addEventListener('touchend', e => {
+    if (startX === null) return;
+    const d = e.changedTouches[0].clientX - startX;
+    if (Math.abs(d) > 50) show(current + (d < 0 ? 1 : -1));
+  });
+
+  // wavy titles
+  document.querySelectorAll('.page h1,.page h2').forEach(h => {
+    const text = h.textContent;
+    let n = 0;
+    h.setAttribute('aria-label', text);
+    h.innerHTML = text.split(' ').map(w => '<span aria-hidden="true" style="white-space:nowrap">' +
+      [...w].map(c => '<b style="--n:' + n++ + '">' + c + '</b>').join('') + '</span>').join(' ');
+  });
+  for (let i = 0; i < 14; i++) {
+    const t = document.createElement('span');
+    t.className = 'star';
+    t.textContent = '✦';
+    t.style.left = Math.random() * 95 + '%';
+    t.style.top = Math.random() * 55 + '%';
+    t.style.fontSize = 6 + Math.random() * 8 + 'px';
+    t.style.animationDelay = Math.random() * 1.5 + 's';
+    $('walk').prepend(t);
+  }
+  for (let i = 0; i < 30; i++) {
+    const f = document.createElement('span');
+    f.className = 'fx flake';
+    f.textContent = '❄';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.fontSize = 7 + Math.random() * 9 + 'px';
+    f.style.opacity = .2 + Math.random() * .35;
+    f.style.animationDuration = 10 + Math.random() * 10 + 's';
+    f.style.animationDelay = -Math.random() * 15 + 's';
+    document.body.appendChild(f);
+  }
+  show(0);
+  $('book').inert = true;
+  $('start').focus();
+</script>
+</body>
+</html>
